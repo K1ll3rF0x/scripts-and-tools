@@ -36,8 +36,10 @@ fi
 Alternatively, install ```sudo apt-get install git-core bash-completion``` and use ```source /usr/share/bash-completion/completions/git```
 
 
-### Prettylog and other aliases in .gitconfig
+### Aliases in .gitconfig
 
 * ```git log-dir```: List history in path.
 * ```git gadd```: Shortcut for glob add. I.e. git add **filename* <-> git gadd filename. This reduces a 
 * ```git prettylog```: Print prettified git log.
+* ```git most-changed```: List most changed files since a specified date
+* ```git stashgrep```: Grep code changes in your stash with any valid grep command arguments. Lists the hits together with stash ID.
