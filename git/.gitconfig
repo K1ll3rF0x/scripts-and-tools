@@ -9,3 +9,4 @@
         gadd = "!f() { git add **$1*; }; f"
         most-changed="!f() { git log --pretty=format: --name-only --since \"$1\" | sort | uniq -c | sort -rg | head -$2; }; f"
         most-changed-reverse="!f() { git log --pretty=format: --name-only --since \"$1 \" | sort | uniq -c | sort -g | head -$2; }; f"
+        stashgrep = "!f() { for i in `git stash list --format=\"%gd\"` ; do git stash show -p $i | grep -H --label=\"$i\" \"$@\" ; done ; }; f"
