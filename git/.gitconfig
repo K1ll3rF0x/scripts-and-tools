@@ -3,6 +3,58 @@
 
 [alias]
 
+        alias-help = "!f() { \
+                if [ \"$#\" -ne 0 ]; then \
+                        printf '%s\\n' 'usage: git alias-help' >&2; return 2; \
+                fi; \
+                printf '%s\\n' \
+                        'NAME' \
+                        '    git alias-help - show usage for these Git aliases' \
+                        '' \
+                        'SYNOPSIS' \
+                        '    git alias-help' \
+                        '' \
+                        'DESCRIPTION' \
+                        '    <arg> is required; [arg] is optional.' \
+                        '' \
+                        '    git prettylog [log-options]' \
+                        '        Show a commit graph across all refs, with author names and dates.' \
+                        '' \
+                        '    git prettylog2 [log-options]' \
+                        '        Show the same graph with one line per commit.' \
+                        '' \
+                        '    git log-dir' \
+                        '        Show up to 30 commits affecting the current directory, with path statuses.' \
+                        '' \
+                        '    git recent' \
+                        '        List local branches with tip commits from the past week, newest first.' \
+                        '        * marks the current branch; [wt: ...] shows where a branch is checked out.' \
+                        '' \
+                        '    git most-changed <since> [count]' \
+                        '        Find hotspots in the current history: show path counts, highest first.' \
+                        '' \
+                        '    git most-changed-reverse <since> [count]' \
+                        '        Show the same counts, lowest first. Unchanged paths are not listed.' \
+                        '' \
+                        '        Both commands default to 10 rows. Blank log lines can count as a row.' \
+                        '' \
+                        '    git grep-history <regex>' \
+                        '        Show commits and patches with added or removed lines matching the regex.' \
+                        '' \
+                        '    git stashgrep [grep-options] <pattern>' \
+                        '        Search patches without applying stashes. Matches show the stash ID;' \
+                        '        untracked files are excluded by default.' \
+                        '' \
+                        '    git gadd <name-fragment>' \
+                        '        Stage matching paths at the repository root, including changes inside' \
+                        '        matching directories.' \
+                        '' \
+                        'EXAMPLES' \
+                        '    git most-changed \"30 days ago\" 5' \
+                        '    git recent' \
+                        '        * Fri 2026-01-02 (3 days ago    ) feature/demo                 Update defaults [wt: /work/demo]'; \
+        }; f"
+
         prettylog = log --graph --abbrev-commit --decorate --format=format:'%C(bold blue)%h%C(reset) - %C(bold cyan)%aD%C(reset) %C(bold green)(%ar)%C(reset)%C(bold yellow)%d%C(reset)%n''          %C(white)%s%C(reset) %C(dim white)- %an%C(reset)' --all
         prettylog2 = log --all --decorate --oneline --graph
         log-dir = !cd ${GIT_PREFIX:-.} && git log --name-status -30 $PWD
@@ -10,3 +62,5 @@
         most-changed="!f() { git log --pretty=format: --name-only --since \"$1\" | sort | uniq -c | sort -rg | head -$2; }; f"
         most-changed-reverse="!f() { git log --pretty=format: --name-only --since \"$1 \" | sort | uniq -c | sort -g | head -$2; }; f"
         stashgrep = "!f() { for i in `git stash list --format=\"%gd\"` ; do git stash show -p $i | grep -H --label=\"$i\" \"$@\" ; done ; }; f"
+        grep-history="!f() { git log -p -G \"$1\" ; }; f"
+        recent = "!f() { cutoff=$(date -d \"1 week ago\" +%s); git for-each-ref --sort=-committerdate refs/heads/ --format=\"%(committerdate:unix)|%(HEAD)|%(committerdate:format:%a %Y-%m-%d)|%(committerdate:relative)|%(refname:short)|%(contents:subject)|%(worktreepath)\" | awk -F\"|\" -v cutoff=\"$cutoff\" \"\\$1 >= cutoff { br = length(\\$5) > 28 ? substr(\\$5, 1, 25) \\\"...\\\" : \\$5; msg = length(\\$6) > 45 ? substr(\\$6, 1, 42) \\\"...\\\" : \\$6; wt = \\$7 != \\\"\\\" ? \\\" \\033[36m[wt: \\\" \\$7 \\\"]\\033[0m\\\" : \\\"\\\"; printf \\\"\\033[1;37m%s\\033[0m \\033[34m%s\\033[0m \\033[32m(%-14s)\\033[0m \\033[33m%-28s\\033[0m %s%s\\n\\\", \\$2, \\$3, \\$4, br, msg, wt }\"; }; f"

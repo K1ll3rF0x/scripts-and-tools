@@ -36,10 +36,56 @@ fi
 Alternatively, install ```sudo apt-get install git-core bash-completion``` and use ```source /usr/share/bash-completion/completions/git```
 
 
-### Aliases in .gitconfig
+### Git aliases
 
-* ```git log-dir```: List history in path.
-* ```git gadd```: Shortcut for glob add. I.e. git add **filename* <-> git gadd filename. This reduces a 
-* ```git prettylog```: Print prettified git log.
-* ```git most-changed```: List most changed files since a specified date
-* ```git stashgrep```: Grep code changes in your stash with any valid grep command arguments. Lists the hits together with stash ID.
+Copy the `[alias]` entries from [`.gitconfig`](.gitconfig) into `~/.gitconfig`,
+or include the file from there. Run `git alias-help` to print this reference
+from any directory. Run the other aliases inside a Git repository.
+
+```text
+NAME
+    git alias-help - show usage for these Git aliases
+
+SYNOPSIS
+    git alias-help
+
+DESCRIPTION
+    <arg> is required; [arg] is optional.
+
+    git prettylog [log-options]
+        Show a commit graph across all refs, with author names and dates.
+
+    git prettylog2 [log-options]
+        Show the same graph with one line per commit.
+
+    git log-dir
+        Show up to 30 commits affecting the current directory, with path statuses.
+
+    git recent
+        List local branches with tip commits from the past week, newest first.
+        * marks the current branch; [wt: ...] shows where a branch is checked out.
+
+    git most-changed <since> [count]
+        Find hotspots in the current history: show path counts, highest first.
+
+    git most-changed-reverse <since> [count]
+        Show the same counts, lowest first. Unchanged paths are not listed.
+
+        Both commands default to 10 rows. Blank log lines can count as a row.
+
+    git grep-history <regex>
+        Show commits and patches with added or removed lines matching the regex.
+
+    git stashgrep [grep-options] <pattern>
+        Search patches without applying stashes. Matches show the stash ID;
+        untracked files are excluded by default.
+
+    git gadd <name-fragment>
+        Stage matching paths at the repository root, including changes inside
+        matching directories.
+
+EXAMPLES
+    git most-changed "30 days ago" 5
+    git recent
+        * Fri 2026-01-02 (3 days ago    ) feature/demo                 Update defaults [wt: /work/demo]
+```
