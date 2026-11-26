@@ -80,12 +80,87 @@ DESCRIPTION
         Search patches without applying stashes. Matches show the stash ID;
         untracked files are excluded by default.
 
-    git gadd <name-fragment>
-        Stage matching paths at the repository root, including changes inside
-        matching directories.
+    git gadd <fragment>...
+        Stage changed or untracked (not ignored) files whose path contains each
+        fragment. Case-insensitive, literal match; works from any subdirectory.
+        Reports fragments that match nothing.
 
 EXAMPLES
     git most-changed "30 days ago" 5
     git recent
         * Fri 2026-01-02 (3 days ago    ) feature/demo                 Update defaults [wt: /work/demo]
 ```
+
+### Examples
+
+#### `most-changed` / `most-changed-reverse`
+
+`<since>` is any date Git understands (`"2 weeks ago"`, `"2025-06-01"`,`yesterday`). Quote it when it contains spaces.
+
+```bash
+# Top 5 files touched in the last 30 days
+git most-changed "30 days ago" 5
+#   14 src/app/config.py
+#   11 README.md
+#    9 src/app/routes.py
+#    6 tests/test_routes.py
+#    4 docs/setup.md
+
+# Since a fixed date, default 10 rows
+git most-changed "2025-06-01"
+
+# Least-touched files that still changed this year
+git most-changed-reverse "2026-01-01" 5
+```
+
+
+#### `grep-history <regex>`
+
+Uses `git log -G`: finds commits whose diff adds or removes a line matching the regex (POSIX extended; quote it so the shell leaves it alone).   
+The alias only takes the regex, so pipe the output to `grep` or `less` to narrow results.
+
+```bash
+# Who touched a setting, and when
+git grep-history 'MAX_RETRIES'
+
+# Regex: assignments to a timeout variable, any value
+git grep-history 'timeout[A-Za-z_]*\s*=\s*[0-9]+'
+
+# Either of two names
+git grep-history 'old_name|new_name'
+
+# Show only the commit headers
+git grep-history 'api_key' | grep '^commit'
+```
+
+#### `stashgrep [grep-options] <pattern>`
+
+Options go to `grep`, so `-i` (ignore case), `-E` (extended regex), `-w` (whole word) and `-n` work.  
+Result lines are prefixed with the stash ID.
+
+```bash
+git stashgrep TODO
+# stash@{0}:+    # TODO: handle empty input
+
+git stashgrep -i 'debug'
+git stashgrep -E 'print\(|console\.log'
+# stash@{2}:+    console.log(state)
+```
+
+The prefix tells you which stash to inspect or restore:`git stash show -p 'stash@{2}'` or `git stash apply 'stash@{2}'`.
+
+#### `gadd <fragment>...`
+
+Stages changed (modified, deleted) or untracked files, skipping ignored ones, whose full path contains the fragment.  
+Matching is literal and case-insensitive (no glob or regex), so spaces, brackets and `*` in names are fine; quote fragments containing spaces.  
+It works from any subdirectory, and you can pass several fragments.
+
+```bash
+git gadd readme                  # README.md
+git gadd src/utils               # every changed file under any src/utils path
+git gadd 'my dir' .py            # two fragments, one containing a space
+git gadd zzz                     # gadd: no changed path matches 'zzz'
+git status --short               # check what got staged
+```
+
+The path is matched against the whole repository-relative path, so a short fragment like `test` can match more than you expect; check with `git status`.
